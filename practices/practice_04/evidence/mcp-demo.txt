@@ -1,0 +1,17 @@
+.venv/bin/python scripts/mcp_demo.py
+Tool 'inspect_diff' failed: 'Error executing tool inspect_diff: invalid_request: diff должен быть непустой строкой'
+Tool 'inspect_diff' failed: "Error executing tool inspect_diff: not_a_diff: нет заголовков '+++' и '@@': это не unified diff"
+Tool 'inspect_diff' failed: 'Error executing tool inspect_diff: diff_too_large: 20021 символов > 20000; вход не обрезается'
+tools: ['inspect_diff']
+
+== корректный diff с секретом: isError=False
+{"chars": 124, "files": [{"path": "app/settings.py", "added": 1, "removed": 0}], "secrets": [{"kind": "password_or_key", "file": "app/settings.py", "line": 2, "side": "new"}]}
+
+== пустой diff: isError=True
+Error executing tool inspect_diff: invalid_request: diff должен быть непустой строкой
+
+== не diff: isError=True
+Error executing tool inspect_diff: not_a_diff: нет заголовков '+++' и '@@': это не unified diff
+
+== слишком большой: isError=True
+Error executing tool inspect_diff: diff_too_large: 20021 символов > 20000; вход не обрезается
