@@ -1,0 +1,17 @@
+{
+  "question": "Что будет при пустом имени подписчика? Подтверди кодом.",
+  "answer": "Если имя подписчика пустое (или содержит только пробелы), функция `subscribe` выбрасывает исключение `ValueError` с сообщением `\"empty name\"`.\n\n**Доказательство из кода (file `service.py`):**\n*   Строка 5: `if not name.strip():` — проверка на пустое имя.\n*   Строка 6: `raise ValueError(\"empty name\")` — действие при ошибке.\n*   Строка 14–15 (в `test_service.py`): Тест `test_empty` подтверждает, что вызов `subscribe(\" \")` вызывает `ValueError`.",
+  "seconds": 79.45,
+  "sessions": [
+    "ses_d5c46cd95ffea48Bpwk5930K6v"
+  ],
+  "tools": [
+    "grep",
+    "glob",
+    "glob",
+    "glob",
+    "read",
+    "read"
+  ],
+  "errors": []
+}

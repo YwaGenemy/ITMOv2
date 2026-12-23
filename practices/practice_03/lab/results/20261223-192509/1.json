@@ -1,0 +1,14 @@
+{
+  "question": "Как запустить тесты? Укажи файл-источник.",
+  "answer": "Для запуска тестов в файле `/tmp/tmpq_00xah6/test_service.py` выполните команду:\n\n```bash\npython test_service.py\n```\n\nили с выводом в консоль:\n```bash\npython -m unittest test_service\n```",
+  "seconds": 42.45,
+  "sessions": [
+    "ses_d5c477455ffeOrLYQQ7FCrG7E2"
+  ],
+  "tools": [
+    "glob",
+    "glob",
+    "read"
+  ],
+  "errors": []
+}
