@@ -1,0 +1,71 @@
+
+> build · gpt-6.1-sol-fast
+
+→ Skill "diff-review"
+
+# Todos
+[•] Получить diff указанной командой и проверить через inspect_diff
+[ ] Проверить фичу A по контракту и записать evidence/review.json
+[ ] Валидировать результат и показать JSON и вывод
+
+$ ls -d evidence
+evidence
+
+$ git diff --relative HEAD -- app tests > evidence/review.diff
+(no output)
+
+→ Read evidence/review.diff
+⚙ diff-guard_inspect_diff {"diff":"diff --git a/app/review.py b/app/review.py\nindex 9381e83..74826d4 100644\n--- a/app/review.py\n+++ b/app/review.py\n@@ -6,8 +6,24 @@ import uuid\n from app.llm import LLMClient\n \n \n+def _error_response(status: int, code: str, request_id: str) -> tuple[int, dict]:\n+    return status, {\"error\": {\"code\": code}, \"request_id\": request_id}\n+\n+\n def handle_review(body: bytes, llm: LLMClient, *, deadline_s: float = 10.0) -> tuple[int, dict]:\n     request_id = uuid.uuid4().hex\n-    payload = json.loads(body)\n-    result = llm.review(payload[\"diff\"])\n+    try:\n+        payload = json.loads(body)\n+    except (json.JSONDecodeError, UnicodeDecodeError):\n+        return _error_response(422, \"invalid_request\", request_id)\n+\n+    if not isinstance(payload, dict):\n+        return _error_response(422, \"invalid_request\", request_id)\n+    diff = payload.get(\"diff\")\n+    if not isinstance(diff, str) or not diff:\n+        return _error_response(422, \"invalid_request\", request_id)\n+    if len(diff) > 20000:\n+        return _error_response(413, \"diff_too_large\", request_id)\n+\n+    result = llm.review(diff)\n     return 200, {**result, \"request_id\": request_id}\ndiff --git a/tests/test_validation.py b/tests/test_validation.py\nnew file mode 100644\nindex 0000000..b9cb9bc\n--- /dev/null\n+++ b/tests/test_validation.py\n@@ -0,0 +1,60 @@\n+import json\n+import uuid\n+\n+import pytest\n+\n+from app.llm import FakeLLM\n+from app.review import handle_review\n+\n+\n+@pytest.mark.parametrize(\"body\", [\n+    b\"\", b\"not json\", b'{\"diff\":', b'\\xff',\n+    b\"null\", b\"[]\", b'\"text\"', b\"42\", b\"true\",\n+    b\"{}\", b'{\"diff\": null}', b'{\"diff\": 42}',\n+    b'{\"diff\": false}', b'{\"diff\": []}', b'{\"diff\": {}}',\n+    b'{\"diff\": \"\"}',\n+])\n+def test_invalid_request_is_rejected_without_llm_call(body):\n+    llm = FakeLLM()\n+\n+    status, payload = handle_review(body, llm)\n+\n+    assert status == 422\n+    request_id = payload[\"request_id\"]\n+    assert payload == {\"error\": {\"code\": \"invalid_request\"}, \"request_id\": request_id}\n+    parsed_id = uuid.UUID(hex=request_id)\n+    assert parsed_id.version == 4\n+    assert parsed_id.hex == request_id\n+    assert llm.calls == []\n+\n+\n+@pytest.mark.parametrize(\"character\", [\"a\", \"😀\"])\n+def test_20001_code_points_are_rejected_without_llm_call(character):\n+    llm = FakeLLM()\n+    body = json.dumps({\"diff\": character * 20001}).encode()\n+\n+    status, payload = handle_review(body, llm)\n+\n+    assert status == 413\n+    request_id = payload[\"request_id\"]\n+    assert payload == {\"error\": {\"code\": \"diff_too_large\"}, \"request_id\": request_id}\n+    parsed_id = uuid.UUID(hex=request_id)\n+    assert parsed_id.version == 4\n+    assert parsed_id.hex == request_id\n+    assert llm.calls == []\n+\n+\n+@pytest.mark.parametrize(\"diff\", [\"a\" * 20000, \"😀\" * 20000, \" \\n\\t \"])\n+@pytest.mark.parametrize(\"ensure_ascii\", [True, False])\n+def test_valid_diff_is_passed_to_llm_once_without_changes(diff, ensure_ascii):\n+    llm = FakeLLM()\n+    body = json.dumps({\"diff\": diff}, ensure_ascii=ensure_ascii).encode()\n+\n+    status, payload = handle_review(body, llm)\n+\n+    assert status == 200\n+    assert {\"summary\", \"risks\", \"checks\", \"request_id\"} <= payload.keys()\n+    parsed_id = uuid.UUID(hex=payload[\"request_id\"])\n+    assert parsed_id.version == 4\n+    assert parsed_id.hex == payload[\"request_id\"]\n+    assert llm.calls == [diff]\n"}
+→ Read app/review.py
+→ Read docs/requirements.md
+→ Read app/llm.py
+→ Read app/server.py
+Diff проверен: 3326 символов, секретов не обнаружено. Проверяю фичу A по контракту: коды отказа, границу 20 000 Unicode code points и отсутствие вызова LLM при невалидном входе.
+
+# Todos
+[✓] Получить diff указанной командой и проверить через inspect_diff
+[•] Проверить фичу A по контракту и записать evidence/review.json
+[ ] Валидировать результат и показать JSON и вывод
+
+$ sh scripts/check.sh
+...................................                                      [100%]
+35 passed in 0.09s
+
+→ Read evidence
+% Patch 1 file
+
+# Todos
+[✓] Получить diff указанной командой и проверить через inspect_diff
+[✓] Проверить фичу A по контракту и записать evidence/review.json
+[•] Валидировать результат и показать JSON и вывод
+
+$ .venv/bin/python .opencode/skills/diff-review/scripts/validate_review.py evidence/review.diff evidence/review.json
+OK: 0 risk(s), evidence совпадает со строками diff
+
+# Todos
+[✓] Получить diff указанной командой и проверить через inspect_diff
+[✓] Проверить фичу A по контракту и записать evidence/review.json
+[✓] Валидировать результат и показать JSON и вывод
+
+Ревью фичи A завершено: **доказанных нарушений контракта не найдено**. Skill `diff-review` загружен, diff получен указанной командой и проверен через `inspect_diff`: 3326 символов, секретов нет. Код не изменён.
+
+Результат сохранён в `evidence/review.json`:
+
+```json
+{
+  "summary": "В проверенном diff фичи A доказанных нарушений контракта не найдено: невалидный вход отклоняется с 422 invalid_request, превышение 20 000 Unicode code points — с 413 diff_too_large; при отказах LLM не вызывается, допустимый diff передаётся без изменений. request_id генерируется сервисом в формате uuid4 hex. Проверка sh scripts/check.sh завершилась успешно: 35 passed.",
+  "risks": [],
+  "checks": [
+    "sh scripts/check.sh — успешно, 35 passed; compileall и pytest.",
+    "Проверены тесты отказов для некорректного JSON, не-объекта, отсутствующего diff, неверного типа и пустой строки: 422 invalid_request, uuid4 hex и отсутствие вызовов LLM.",
+    "Проверены граничные тесты: 20 001 ASCII-символ или emoji отклоняются с 413 без вызова LLM; ровно 20 000 проходят при ensure_ascii=True и False.",
+    "Проверены тесты неизменности входа: допустимые строки, включая пробельную, передаются в LLM ровно один раз без обрезания."
+  ]
+}
+```
+
+Вывод валидатора:
+
+```text
+OK: 0 risk(s), evidence совпадает со строками diff
+```
