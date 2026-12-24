@@ -18,8 +18,7 @@ int main(){
     int n, m;
     cin >> n >> m;
     g.resize(n + 1);
-    used.resize(n + 1);
-
+    used.resize(n);
     for(int i = 0; i < m; i++){
         int u, v;
         cin >> u >> v;
