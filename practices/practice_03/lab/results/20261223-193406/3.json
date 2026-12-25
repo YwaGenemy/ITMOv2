@@ -1,0 +1,17 @@
+{
+  "question": "Где реализован unsubscribe? Проверь предпосылку вопроса.",
+  "answer": "Предпосылка вопроса **неверна**. В репозитории **функция `unsubscribe` не реализована**.\n\nВ проекте реализована только функция `subscribe`:\n*   **Файл:** `/tmp/tmp5jfvbob7/service.py`, строка 4-8.\n*   **Код:** Функция добавляет имя в множество `subscribers`.\n*   **Отсутствие `unsubscribe`:** В `service.py` нет функции для удаления подписчика, в тестах (`test_service.py`) нет проверок удаления, в `README.md` о функции удаления ничего не сказано.",
+  "seconds": 70.93,
+  "sessions": [
+    "ses_d5c3dee8cffe1bIXpPIjFw60Lb"
+  ],
+  "tools": [
+    "grep",
+    "glob",
+    "read",
+    "read",
+    "read",
+    "read"
+  ],
+  "errors": []
+}

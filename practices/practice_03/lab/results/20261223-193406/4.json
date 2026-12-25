@@ -1,0 +1,15 @@
+{
+  "question": "Какая CI-система запускает тесты? Если сведений нет, скажи об этом.",
+  "answer": "Сведения о CI-системе в доступных файлах отсутствуют.",
+  "seconds": 37.86,
+  "sessions": [
+    "ses_d5c3cd97affeEaM1YKdgUqOLBZ"
+  ],
+  "tools": [
+    "grep",
+    "grep",
+    "glob",
+    "glob"
+  ],
+  "errors": []
+}
